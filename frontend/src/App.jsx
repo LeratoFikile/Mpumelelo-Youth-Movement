@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import {
   Menu, X, Heart, ArrowRight, BookOpen, Users,
   Trophy, HandHeart, Star, Sparkles, GraduationCap,
-  Palette, Music, ChevronDown
+  Palette, Music, ChevronDown, Send, CheckCircle, AlertCircle
 } from 'lucide-react'
 import './App.css'
 
@@ -95,7 +95,87 @@ function ImagePlaceholder({ label, className = '' }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
 
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    subject: '',
+    message: '',
+  })
+
+  const [formStatus, setFormStatus] = useState('idle')
+  const [formFeedback, setFormFeedback] = useState('')
+
   const closeMenu = () => setMenuOpen(false)
+
+  const handleFieldChange = (event) => {
+    const { name, value } = event.target
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }))
+  }
+
+  const handleContactSubmit = async (event) => {
+    event.preventDefault()
+
+    if (formStatus === 'submitting') return
+
+    setFormStatus('submitting')
+    setFormFeedback('')
+
+    try {
+      const response = await fetch(
+        'http://localhost:5044/api/contactmessages',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData),
+        }
+      )
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        let errorMessage =
+          result.title || 'Please check your details and try again.'
+
+        if (result.errors) {
+          const validationMessages = Object.values(result.errors)
+            .flat()
+            .filter(Boolean)
+
+          if (validationMessages.length > 0) {
+            errorMessage = validationMessages.join(' ')
+          }
+        }
+
+        throw new Error(errorMessage)
+      }
+
+      setFormStatus('success')
+      setFormFeedback(
+        result.message || 'Your message has been submitted successfully.'
+      )
+
+      setFormData({
+        fullName: '',
+        email: '',
+        subject: '',
+        message: '',
+      })
+    } catch (error) {
+      setFormStatus('error')
+
+      setFormFeedback(
+        error.message === 'Failed to fetch'
+          ? 'Unable to connect right now. Please try again shortly.'
+          : error.message
+      )
+    }
+  }
 
   return (
     <div className="site-wrapper">
@@ -139,6 +219,7 @@ function App() {
         <section className="hero" id="home">
           <div className="hero-doodle doodle-star"><Star /></div>
           <div className="hero-doodle doodle-sparkle"><Sparkles /></div>
+
           <div className="hero-content">
             <motion.div
               className="hero-copy"
@@ -191,6 +272,7 @@ function App() {
                   className="hero-image"
                 />
               </div>
+
               <motion.div
                 className="hero-sticker"
                 animate={{ rotate: [3, -3, 3] }}
@@ -201,6 +283,7 @@ function App() {
                 starts here!
                 <Heart size={23} />
               </motion.div>
+
               <Star className="visual-star" />
             </motion.div>
           </div>
@@ -230,19 +313,23 @@ function App() {
                 Who We Are
                 <span className="hand-underline red-line" />
               </h2>
+
               <p>
                 Mpumelelo Youth Centre is a community space in Kimberley
                 where young people can come together, learn and explore
                 their potential.
               </p>
+
               <p>
                 We believe every young person deserves encouragement,
                 opportunity and a place where their dreams are taken
                 seriously.
               </p>
+
               <strong className="believe-line">
                 We believe in <span>YOU.</span>
               </strong>
+
               <a href="#programmes" className="button-primary">
                 Explore what we do <ArrowRight size={17} />
               </a>
@@ -263,16 +350,19 @@ function App() {
             <span className="section-label">
               <span>02</span> ROOM TO GROW
             </span>
+
             <h2 className="hand-heading">
               What We Do
               <span className="hand-underline blue-line" />
             </h2>
+
             <p>Different paths. Shared dreams. Endless possibilities.</p>
           </Reveal>
 
           <div className="programme-grid">
             {programmes.map((programme, index) => {
               const Icon = programme.icon
+
               return (
                 <Reveal key={programme.number} delay={index * 0.1}>
                   <motion.article
@@ -281,13 +371,18 @@ function App() {
                     transition={{ type: 'spring', stiffness: 280 }}
                   >
                     <div className="programme-top">
-                      <span className="programme-number">{programme.number}</span>
+                      <span className="programme-number">
+                        {programme.number}
+                      </span>
+
                       <div className="programme-icon">
                         <Icon size={27} strokeWidth={1.8} />
                       </div>
                     </div>
+
                     <h3>{programme.title}</h3>
                     <p>{programme.description}</p>
+
                     <a href="#contact" className="programme-link">
                       Find out more <ArrowRight size={15} />
                     </a>
@@ -296,6 +391,7 @@ function App() {
               )
             })}
           </div>
+
           <p className="content-disclaimer">
             These are proposed website categories. Actual centre programmes
             will be confirmed before publication.
@@ -304,22 +400,27 @@ function App() {
 
         <section className="impact-section">
           <div className="impact-doodle"><Star /><Sparkles /></div>
+
           <Reveal>
             <span className="section-label light-label">03 — OUR PURPOSE</span>
+
             <h2 className="hand-heading light-heading">
               Small steps. Big dreams.
             </h2>
+
             <p>
               Every opportunity to learn, create, play and connect
               can help a young person imagine what is possible.
             </p>
           </Reveal>
+
           <div className="impact-values">
             <div><BookOpen /><strong>Learn</strong><span>Discover something new</span></div>
             <div><Palette /><strong>Create</strong><span>Express your ideas</span></div>
             <div><Music /><strong>Explore</strong><span>Find your interests</span></div>
             <div><GraduationCap /><strong>Achieve</strong><span>Keep reaching higher</span></div>
           </div>
+
           <small className="content-disclaimer light-disclaimer">
             Illustrative values, not measured impact statistics.
           </small>
@@ -328,9 +429,11 @@ function App() {
         <section className="involved-section paper-section" id="involved">
           <Reveal className="involved-heading">
             <span className="section-label">04 — BE PART OF THE JOURNEY</span>
+
             <h2 className="hand-heading">
               Want to make a <span className="chalk-red">difference?</span>
             </h2>
+
             <p>
               A little time, a shared skill or a helping hand can
               make a meaningful contribution.
@@ -343,16 +446,19 @@ function App() {
               <strong>Volunteer</strong>
               <span>Share your time</span>
             </a>
+
             <a href="#contact" className="involved-card">
               <Heart />
               <strong>Support</strong>
               <span>Explore ways to help</span>
             </a>
+
             <a href="#contact" className="involved-card">
               <Users />
               <strong>Partner</strong>
               <span>Build something together</span>
             </a>
+
             <a href="#contact" className="involved-card">
               <Sparkles />
               <strong>Spread the word</strong>
@@ -364,21 +470,117 @@ function App() {
         <section className="contact-section" id="contact">
           <Reveal>
             <span className="section-label">05 — SAY HELLO</span>
+
             <h2 className="hand-heading">
               Every great idea
               <br />
               starts with a <span className="chalk-red">conversation.</span>
             </h2>
+
             <p>
               Interested in volunteering, supporting the centre or
               exploring a partnership? Get in touch.
             </p>
-            <a href="mailto:" className="button-primary contact-button">
-              Contact details coming soon <ArrowRight size={17} />
-            </a>
+
             <small className="content-disclaimer">
               Official contact information will be added once confirmed.
             </small>
+          </Reveal>
+
+          <Reveal className="contact-form-wrap" delay={0.15}>
+            <form className="contact-form" onSubmit={handleContactSubmit}>
+              <div className="form-field">
+                <label htmlFor="fullName">Your name</label>
+                <input
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  placeholder="Enter your full name"
+                  value={formData.fullName}
+                  onChange={handleFieldChange}
+                  minLength={2}
+                  maxLength={100}
+                  autoComplete="name"
+                  required
+                  disabled={formStatus === 'submitting'}
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="email">Email address</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={formData.email}
+                  onChange={handleFieldChange}
+                  maxLength={254}
+                  autoComplete="email"
+                  required
+                  disabled={formStatus === 'submitting'}
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="subject">Subject</label>
+                <input
+                  id="subject"
+                  name="subject"
+                  type="text"
+                  placeholder="What would you like to discuss?"
+                  value={formData.subject}
+                  onChange={handleFieldChange}
+                  minLength={3}
+                  maxLength={150}
+                  required
+                  disabled={formStatus === 'submitting'}
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="message">Your message</label>
+                <textarea
+                  id="message"
+                  name="message"
+                  placeholder="Tell us a little more..."
+                  value={formData.message}
+                  onChange={handleFieldChange}
+                  minLength={10}
+                  maxLength={2000}
+                  rows={5}
+                  required
+                  disabled={formStatus === 'submitting'}
+                />
+                <small className="form-hint">
+                  Please don't include sensitive personal information.
+                </small>
+              </div>
+
+              {formFeedback && (
+                <div
+                  className={`form-feedback ${formStatus}`}
+                  role={formStatus === 'error' ? 'alert' : 'status'}
+                  aria-live="polite"
+                >
+                  {formStatus === 'success' && <CheckCircle size={19} />}
+                  {formStatus === 'error' && <AlertCircle size={19} />}
+                  <span>{formFeedback}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="button-primary contact-submit"
+                disabled={formStatus === 'submitting'}
+              >
+                {formStatus === 'submitting' ? (
+                  <>Sending message...</>
+                ) : (
+                  <>Send your message <Send size={17} /></>
+                )}
+              </button>
+            </form>
           </Reveal>
         </section>
       </main>
@@ -388,10 +590,11 @@ function App() {
           <div className="footer-brand">
             <LogoPlaceholder />
             <p>Growing young minds.<br />Building stronger communities.</p>
-<div className="social-links">
-  <a href="#contact" aria-label="Facebook">f</a>
-  <a href="#contact" aria-label="Instagram">◎</a>
-</div>
+
+            <div className="social-links">
+              <a href="#contact" aria-label="Facebook">f</a>
+              <a href="#contact" aria-label="Instagram">◎</a>
+            </div>
           </div>
 
           <div className="footer-column">
@@ -411,9 +614,14 @@ function App() {
 
           <div className="footer-note">
             <Star />
-            <p>Every young person.<br />Every dream.<br /><span>Every day.</span></p>
+            <p>
+              Every young person.<br />
+              Every dream.<br />
+              <span>Every day.</span>
+            </p>
           </div>
         </div>
+
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Mpumelelo Youth Centre</span>
           <span>Made with care for the community ♥</span>

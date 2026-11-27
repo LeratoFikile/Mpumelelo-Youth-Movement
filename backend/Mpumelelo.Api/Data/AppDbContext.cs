@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using Mpumelelo.Api.Models;
 
@@ -11,4 +12,8 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
+
+    public DbSet<Event> Events => Set<Event>();
+
+    public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
 }
