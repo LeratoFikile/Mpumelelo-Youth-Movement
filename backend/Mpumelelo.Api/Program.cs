@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using Mpumelelo.Api.Data;
 
@@ -10,10 +11,15 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     )
 );
 
+// Register API controllers
+builder.Services.AddControllers();
+
+// Register OpenAPI
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// Configure HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -21,6 +27,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// API health check
 app.MapGet("/", () => "Mpumelelo Youth Centre API is running!");
+
+// Map controller endpoints
+app.MapControllers();
 
 app.Run();
