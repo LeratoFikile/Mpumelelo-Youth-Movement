@@ -1,0 +1,443 @@
+
+import { useState } from 'react'
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
+import {
+  Menu, X, Heart, ArrowRight, BookOpen, Users,
+  Trophy, HandHeart, Star, Sparkles, GraduationCap,
+  Palette, Music, ChevronDown
+} from 'lucide-react'
+import './App.css'
+
+const programmes = [
+  {
+    number: '01',
+    title: 'Academic Support',
+    description: 'A place to learn, ask questions, get help with schoolwork and discover the joy of learning.',
+    icon: BookOpen,
+    colour: 'blue',
+  },
+  {
+    number: '02',
+    title: 'Life Skills',
+    description: 'Building confidence, communication, leadership and the everyday skills that help young people thrive.',
+    icon: Users,
+    colour: 'red',
+  },
+  {
+    number: '03',
+    title: 'Sports & Recreation',
+    description: 'Making room for movement, teamwork, creativity and the fun of being young.',
+    icon: Trophy,
+    colour: 'blue',
+  },
+  {
+    number: '04',
+    title: 'Community Projects',
+    description: 'Bringing young people and their community together to make a positive difference.',
+    icon: HandHeart,
+    colour: 'red',
+  },
+]
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 35 },
+  visible: { opacity: 1, y: 0 },
+}
+
+function Reveal({ children, className = '', delay = 0 }) {
+  const reduceMotion = useReducedMotion()
+
+  return (
+    <motion.div
+      className={className}
+      variants={fadeUp}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{
+        duration: reduceMotion ? 0 : 0.65,
+        delay: reduceMotion ? 0 : delay,
+        ease: 'easeOut',
+      }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+function LogoPlaceholder() {
+  return (
+    <a href="#home" className="brand" aria-label="Mpumelelo Youth Centre home">
+      <div className="logo-placeholder">
+        <Users size={27} />
+        <Sparkles size={13} className="logo-sparkle" />
+      </div>
+      <span className="brand-name">
+        MPUMELELO
+        <small>YOUTH CENTRE</small>
+      </span>
+    </a>
+  )
+}
+
+function ImagePlaceholder({ label, className = '' }) {
+  return (
+    <div className={`image-placeholder ${className}`}>
+      <div className="image-placeholder-inner">
+        <div className="placeholder-icon">✳</div>
+        <span>{label}</span>
+        <small>Image to be added</small>
+      </div>
+    </div>
+  )
+}
+
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const closeMenu = () => setMenuOpen(false)
+
+  return (
+    <div className="site-wrapper">
+      <div className="announcement">
+        <Sparkles size={13} />
+        <span>Big dreams begin in small spaces. Welcome to Mpumelelo!</span>
+        <Sparkles size={13} />
+      </div>
+
+      <header className="navbar">
+        <LogoPlaceholder />
+
+        <button
+          className="mobile-menu-button"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? <X /> : <Menu />}
+        </button>
+
+        <nav className={`nav-links ${menuOpen ? 'nav-open' : ''}`}>
+          {[
+            ['Home', '#home'],
+            ['Our Story', '#about'],
+            ['What We Do', '#programmes'],
+            ['Get Involved', '#involved'],
+            ['Contact', '#contact'],
+          ].map(([label, link]) => (
+            <a href={link} key={label} onClick={closeMenu}>
+              {label}
+            </a>
+          ))}
+          <a href="#involved" className="nav-support" onClick={closeMenu}>
+            <Heart size={15} fill="currentColor" /> Support Us
+          </a>
+        </nav>
+      </header>
+
+      <main>
+        <section className="hero" id="home">
+          <div className="hero-doodle doodle-star"><Star /></div>
+          <div className="hero-doodle doodle-sparkle"><Sparkles /></div>
+          <div className="hero-content">
+            <motion.div
+              className="hero-copy"
+              initial={{ opacity: 0, y: 25 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+            >
+              <span className="eyebrow">
+                <span className="eyebrow-line" />
+                A PLACE TO BELONG
+              </span>
+
+              <h1 className="chalk-heading">
+                Together
+                <span className="chalk-red">we grow,</span>
+                together
+                <span className="chalk-underline">we rise!</span>
+              </h1>
+
+              <p className="hero-description">
+                A welcoming space where young people can learn,
+                connect, discover their potential and build
+                brighter futures.
+              </p>
+
+              <div className="hero-actions">
+                <a href="#about" className="button-primary">
+                  Discover our story <ArrowRight size={17} />
+                </a>
+                <a href="#involved" className="button-outline">
+                  Get involved <Heart size={16} />
+                </a>
+              </div>
+
+              <div className="hero-note">
+                <span className="note-dot" />
+                Every young person. Every dream. Every day.
+              </div>
+            </motion.div>
+
+            <motion.div
+              className="hero-visual"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1, delay: 0.2 }}
+            >
+              <div className="paint-frame">
+                <ImagePlaceholder
+                  label="CENTRE & COMMUNITY PHOTOS"
+                  className="hero-image"
+                />
+              </div>
+              <motion.div
+                className="hero-sticker"
+                animate={{ rotate: [3, -3, 3] }}
+                transition={{ duration: 4, repeat: Infinity }}
+              >
+                Our future
+                <br />
+                starts here!
+                <Heart size={23} />
+              </motion.div>
+              <Star className="visual-star" />
+            </motion.div>
+          </div>
+
+          <a href="#about" className="scroll-cue" aria-label="Scroll to our story">
+            <ChevronDown size={23} />
+          </a>
+        </section>
+
+        <section className="about-section paper-section" id="about">
+          <div className="section-label">
+            <span>01</span> GET TO KNOW US
+          </div>
+
+          <div className="about-grid">
+            <Reveal className="about-photo-wrap">
+              <ImagePlaceholder
+                label="YOUNG PEOPLE AT THE CENTRE"
+                className="about-image"
+              />
+              <div className="tape tape-blue" />
+              <div className="photo-caption">A community full of possibility ✳</div>
+            </Reveal>
+
+            <Reveal className="about-copy" delay={0.15}>
+              <h2 className="hand-heading">
+                Who We Are
+                <span className="hand-underline red-line" />
+              </h2>
+              <p>
+                Mpumelelo Youth Centre is a community space in Kimberley
+                where young people can come together, learn and explore
+                their potential.
+              </p>
+              <p>
+                We believe every young person deserves encouragement,
+                opportunity and a place where their dreams are taken
+                seriously.
+              </p>
+              <strong className="believe-line">
+                We believe in <span>YOU.</span>
+              </strong>
+              <a href="#programmes" className="button-primary">
+                Explore what we do <ArrowRight size={17} />
+              </a>
+            </Reveal>
+
+            <div className="about-doodle">
+              <Star />
+              <span>Dream</span>
+              <span>Learn</span>
+              <span>Grow</span>
+              <span>Shine!</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="programmes-section" id="programmes">
+          <Reveal className="section-title">
+            <span className="section-label">
+              <span>02</span> ROOM TO GROW
+            </span>
+            <h2 className="hand-heading">
+              What We Do
+              <span className="hand-underline blue-line" />
+            </h2>
+            <p>Different paths. Shared dreams. Endless possibilities.</p>
+          </Reveal>
+
+          <div className="programme-grid">
+            {programmes.map((programme, index) => {
+              const Icon = programme.icon
+              return (
+                <Reveal key={programme.number} delay={index * 0.1}>
+                  <motion.article
+                    className={`programme-card ${programme.colour}`}
+                    whileHover={{ y: -8, rotate: index % 2 ? 1 : -1 }}
+                    transition={{ type: 'spring', stiffness: 280 }}
+                  >
+                    <div className="programme-top">
+                      <span className="programme-number">{programme.number}</span>
+                      <div className="programme-icon">
+                        <Icon size={27} strokeWidth={1.8} />
+                      </div>
+                    </div>
+                    <h3>{programme.title}</h3>
+                    <p>{programme.description}</p>
+                    <a href="#contact" className="programme-link">
+                      Find out more <ArrowRight size={15} />
+                    </a>
+                  </motion.article>
+                </Reveal>
+              )
+            })}
+          </div>
+          <p className="content-disclaimer">
+            These are proposed website categories. Actual centre programmes
+            will be confirmed before publication.
+          </p>
+        </section>
+
+        <section className="impact-section">
+          <div className="impact-doodle"><Star /><Sparkles /></div>
+          <Reveal>
+            <span className="section-label light-label">03 — OUR PURPOSE</span>
+            <h2 className="hand-heading light-heading">
+              Small steps. Big dreams.
+            </h2>
+            <p>
+              Every opportunity to learn, create, play and connect
+              can help a young person imagine what is possible.
+            </p>
+          </Reveal>
+          <div className="impact-values">
+            <div><BookOpen /><strong>Learn</strong><span>Discover something new</span></div>
+            <div><Palette /><strong>Create</strong><span>Express your ideas</span></div>
+            <div><Music /><strong>Explore</strong><span>Find your interests</span></div>
+            <div><GraduationCap /><strong>Achieve</strong><span>Keep reaching higher</span></div>
+          </div>
+          <small className="content-disclaimer light-disclaimer">
+            Illustrative values, not measured impact statistics.
+          </small>
+        </section>
+
+        <section className="involved-section paper-section" id="involved">
+          <Reveal className="involved-heading">
+            <span className="section-label">04 — BE PART OF THE JOURNEY</span>
+            <h2 className="hand-heading">
+              Want to make a <span className="chalk-red">difference?</span>
+            </h2>
+            <p>
+              A little time, a shared skill or a helping hand can
+              make a meaningful contribution.
+            </p>
+          </Reveal>
+
+          <div className="involved-grid">
+            <a href="#contact" className="involved-card">
+              <HandHeart />
+              <strong>Volunteer</strong>
+              <span>Share your time</span>
+            </a>
+            <a href="#contact" className="involved-card">
+              <Heart />
+              <strong>Support</strong>
+              <span>Explore ways to help</span>
+            </a>
+            <a href="#contact" className="involved-card">
+              <Users />
+              <strong>Partner</strong>
+              <span>Build something together</span>
+            </a>
+            <a href="#contact" className="involved-card">
+              <Sparkles />
+              <strong>Spread the word</strong>
+              <span>Help us reach others</span>
+            </a>
+          </div>
+        </section>
+
+        <section className="contact-section" id="contact">
+          <Reveal>
+            <span className="section-label">05 — SAY HELLO</span>
+            <h2 className="hand-heading">
+              Every great idea
+              <br />
+              starts with a <span className="chalk-red">conversation.</span>
+            </h2>
+            <p>
+              Interested in volunteering, supporting the centre or
+              exploring a partnership? Get in touch.
+            </p>
+            <a href="mailto:" className="button-primary contact-button">
+              Contact details coming soon <ArrowRight size={17} />
+            </a>
+            <small className="content-disclaimer">
+              Official contact information will be added once confirmed.
+            </small>
+          </Reveal>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <div className="footer-main">
+          <div className="footer-brand">
+            <LogoPlaceholder />
+            <p>Growing young minds.<br />Building stronger communities.</p>
+<div className="social-links">
+  <a href="#contact" aria-label="Facebook">f</a>
+  <a href="#contact" aria-label="Instagram">◎</a>
+</div>
+          </div>
+
+          <div className="footer-column">
+            <strong>Explore</strong>
+            <a href="#home">Home</a>
+            <a href="#about">Our Story</a>
+            <a href="#programmes">What We Do</a>
+            <a href="#involved">Get Involved</a>
+          </div>
+
+          <div className="footer-column">
+            <strong>Connect</strong>
+            <a href="#contact">Contact Us</a>
+            <a href="#contact">Volunteer</a>
+            <a href="#contact">Partnerships</a>
+          </div>
+
+          <div className="footer-note">
+            <Star />
+            <p>Every young person.<br />Every dream.<br /><span>Every day.</span></p>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} Mpumelelo Youth Centre</span>
+          <span>Made with care for the community ♥</span>
+        </div>
+      </footer>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.button
+            className="menu-backdrop"
+            aria-label="Close menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={closeMenu}
+          />
+        )}
+      </AnimatePresence>
+
+      <a className="back-to-top" href="#home" aria-label="Back to top">
+        <ChevronDown size={20} />
+      </a>
+    </div>
+  )
+}
+
+export default App
