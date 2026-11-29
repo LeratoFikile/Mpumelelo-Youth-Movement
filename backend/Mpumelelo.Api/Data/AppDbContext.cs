@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using Mpumelelo.Api.Models;
 
@@ -16,4 +15,6 @@ public class AppDbContext : DbContext
     public DbSet<Event> Events => Set<Event>();
 
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
+
+    public DbSet<GalleryImage> GalleryImages => Set<GalleryImage>();
 }

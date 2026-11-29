@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import {
@@ -8,6 +7,8 @@ import {
 } from 'lucide-react'
 import './App.css'
 import Admin from './Admin'
+
+const API_BASE_URL = 'http://localhost:5044/api'
 
 const programmes = [
   {
@@ -105,47 +106,78 @@ function PublicSite() {
 
   const [formStatus, setFormStatus] = useState('idle')
   const [formFeedback, setFormFeedback] = useState('')
+
   const [events, setEvents] = useState([])
-const [eventsLoading, setEventsLoading] = useState(true)
-const [eventsError, setEventsError] = useState('')
+  const [eventsLoading, setEventsLoading] = useState(true)
+  const [eventsError, setEventsError] = useState('')
 
-useEffect(() => {
-  async function loadEvents() {
-    try {
-      const response = await fetch('http://localhost:5044/api/events')
+  const [gallery, setGallery] = useState([])
+  const [galleryLoading, setGalleryLoading] = useState(true)
+  const [galleryError, setGalleryError] = useState('')
 
-      if (!response.ok) {
-        throw new Error('Unable to load events right now.')
+  useEffect(() => {
+    async function loadEvents() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/events`)
+
+        if (!response.ok) {
+          throw new Error('Unable to load events right now.')
+        }
+
+        const data = await response.json()
+        setEvents(Array.isArray(data) ? data : [])
+      } catch (error) {
+        setEventsError(
+          error.message === 'Failed to fetch'
+            ? 'Events are temporarily unavailable. Please try again later.'
+            : error.message
+        )
+      } finally {
+        setEventsLoading(false)
       }
-
-      const data = await response.json()
-      setEvents(Array.isArray(data) ? data : [])
-    } catch (error) {
-      setEventsError(
-        error.message === 'Failed to fetch'
-          ? 'Events are temporarily unavailable. Please try again later.'
-          : error.message
-      )
-    } finally {
-      setEventsLoading(false)
     }
-  }
 
-  loadEvents()
-}, [])
-const now = new Date()
+    loadEvents()
+  }, [])
 
-const upcomingEvents = events
-  .filter(event => new Date(event.eventDate) >= now)
-  .sort((a, b) => new Date(a.eventDate) - new Date(b.eventDate))
+  useEffect(() => {
+    async function loadGallery() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/gallery`)
 
-const pastEvents = events
-  .filter(event => new Date(event.eventDate) < now)
-  .sort((a, b) => new Date(b.eventDate) - new Date(a.eventDate))
+        if (!response.ok) {
+          throw new Error('Unable to load gallery images right now.')
+        }
 
-const displayedEvents = upcomingEvents.length > 0
-  ? upcomingEvents
-  : pastEvents
+        const data = await response.json()
+        setGallery(Array.isArray(data) ? data : [])
+      } catch (error) {
+        setGalleryError(
+          error.message === 'Failed to fetch'
+            ? 'Gallery images are temporarily unavailable. Please try again later.'
+            : error.message
+        )
+      } finally {
+        setGalleryLoading(false)
+      }
+    }
+
+    loadGallery()
+  }, [])
+
+  const now = new Date()
+
+  const upcomingEvents = events
+    .filter(event => new Date(event.eventDate) >= now)
+    .sort((a, b) => new Date(a.eventDate) - new Date(b.eventDate))
+
+  const pastEvents = events
+    .filter(event => new Date(event.eventDate) < now)
+    .sort((a, b) => new Date(b.eventDate) - new Date(a.eventDate))
+
+  const displayedEvents = upcomingEvents.length > 0
+    ? upcomingEvents
+    : pastEvents
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -167,16 +199,13 @@ const displayedEvents = upcomingEvents.length > 0
     setFormFeedback('')
 
     try {
-      const response = await fetch(
-        'http://localhost:5044/api/contactmessages',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(formData),
-        }
-      )
+      const response = await fetch(`${API_BASE_URL}/contactmessages`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      })
 
       const result = await response.json()
 
@@ -245,6 +274,7 @@ const displayedEvents = upcomingEvents.length > 0
             ['Our Story', '#about'],
             ['What We Do', '#programmes'],
             ['Events', '#events'],
+            ['Gallery', '#gallery'],
             ['Get Involved', '#involved'],
             ['Contact', '#contact'],
           ].map(([label, link]) => (
@@ -441,69 +471,125 @@ const displayedEvents = upcomingEvents.length > 0
           </p>
         </section>
 
-        {/* Events Section */}
-<section className="events-section" id="events">
-  <div className="container">
-    <Reveal>
-      <div className="section-heading">
-        <span className="section-label">03 — WHAT'S HAPPENING</span>
-        <h2>Our Events</h2>
-        <p>
-          Discover the activities and moments bringing our youth community together.
-        </p>
-      </div>
-    </Reveal>
+        <section className="events-section" id="events">
+          <div className="container">
+            <Reveal>
+              <div className="section-heading">
+                <span className="section-label">03 — WHAT'S HAPPENING</span>
+                <h2>Our Events</h2>
+                <p>
+                  Discover the activities and moments bringing our youth community together.
+                </p>
+              </div>
+            </Reveal>
 
-    {eventsLoading ? (
-      <p className="events-message">Loading events...</p>
-    ) : eventsError ? (
-      <p className="events-message">{eventsError}</p>
-    ) : displayedEvents.length === 0 ? (
-      <p className="events-message">
-        There are no events to display right now. Please check back soon.
-      </p>
-    ) : (
-      <div className="events-grid">
-        {displayedEvents.map(event => (
-          <article className="event-card" key={event.id}>
-            {event.hasCoverImage && (
-              <img
-                className="event-card-image"
-                src={`http://localhost:5044/api/events/${event.id}/cover-image`}
-                alt={event.title}
-              />
+            {eventsLoading ? (
+              <p className="events-message">Loading events...</p>
+            ) : eventsError ? (
+              <p className="events-message">{eventsError}</p>
+            ) : displayedEvents.length === 0 ? (
+              <p className="events-message">
+                There are no events to display right now. Please check back soon.
+              </p>
+            ) : (
+              <div className="events-grid">
+                {displayedEvents.map(event => (
+                  <article className="event-card" key={event.id}>
+                    {event.hasCoverImage && (
+                      <img
+                        className="event-card-image"
+                        src={`${API_BASE_URL}/events/${event.id}/cover-image`}
+                        alt={event.title}
+                        loading="lazy"
+                      />
+                    )}
+
+                    <div className="event-card-content">
+                      <span className="event-card-date">
+                        {new Date(event.eventDate).toLocaleDateString('en-ZA', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric'
+                        })}
+                      </span>
+
+                      <h3>{event.title}</h3>
+                      <p>{event.description}</p>
+
+                      {event.location && (
+                        <span className="event-card-location">
+                          {event.location}
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
             )}
+          </div>
+        </section>
 
-            <div className="event-card-content">
-              <span className="event-card-date">
-                {new Date(event.eventDate).toLocaleDateString('en-ZA', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric'
-                })}
-              </span>
+        <section className="gallery-section paper-section" id="gallery">
+          <div className="container">
+            <Reveal>
+              <div className="section-heading">
+                <span className="section-label">04 — MOMENTS & MEMORIES</span>
+                <h2>Our Gallery</h2>
+                <p>
+                  A glimpse of the people, activities and moments that make our community special.
+                </p>
+              </div>
+            </Reveal>
 
-              <h3>{event.title}</h3>
-              <p>{event.description}</p>
+            {galleryLoading ? (
+              <p className="gallery-message" role="status">
+                Loading gallery...
+              </p>
+            ) : galleryError ? (
+              <p className="gallery-message" role="alert">
+                {galleryError}
+              </p>
+            ) : gallery.length === 0 ? (
+              <p className="gallery-message">
+                Gallery photos will be shared here. Please check back soon.
+              </p>
+            ) : (
+              <div className="gallery-grid">
+                {gallery.map(image => (
+                  <article className="gallery-card" key={image.id}>
+                    {image.hasImage ? (
+                      <img
+                        className="gallery-card-image"
+                        src={`${API_BASE_URL}/gallery/${image.id}/image`}
+                        alt={image.caption || 'Mpumelelo Youth Centre community moment'}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="gallery-image-placeholder">
+                        <ImagePlaceholder label="PHOTO COMING SOON" />
+                      </div>
+                    )}
 
-              {event.location && (
-                <span className="event-card-location">
-                  {event.location}
-                </span>
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
-    )}
-  </div>
-</section>
+                    {image.caption && (
+                      <div className="gallery-card-caption">
+                        <p>{image.caption}</p>
+                        {image.eventId && (
+                          <small>Event photo</small>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
 
         <section className="impact-section">
           <div className="impact-doodle"><Star /><Sparkles /></div>
 
           <Reveal>
-            <span className="section-label light-label">03 — OUR PURPOSE</span>
+            <span className="section-label light-label">05 — OUR PURPOSE</span>
 
             <h2 className="hand-heading light-heading">
               Small steps. Big dreams.
@@ -529,7 +615,7 @@ const displayedEvents = upcomingEvents.length > 0
 
         <section className="involved-section paper-section" id="involved">
           <Reveal className="involved-heading">
-            <span className="section-label">04 — BE PART OF THE JOURNEY</span>
+            <span className="section-label">06 — BE PART OF THE JOURNEY</span>
 
             <h2 className="hand-heading">
               Want to make a <span className="chalk-red">difference?</span>
@@ -570,7 +656,7 @@ const displayedEvents = upcomingEvents.length > 0
 
         <section className="contact-section" id="contact">
           <Reveal>
-            <span className="section-label">05 — SAY HELLO</span>
+            <span className="section-label">07 — SAY HELLO</span>
 
             <h2 className="hand-heading">
               Every great idea
@@ -704,6 +790,7 @@ const displayedEvents = upcomingEvents.length > 0
             <a href="#about">Our Story</a>
             <a href="#programmes">What We Do</a>
             <a href="#events">Events</a>
+            <a href="#gallery">Gallery</a>
             <a href="#involved">Get Involved</a>
           </div>
 

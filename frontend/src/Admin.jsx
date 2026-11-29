@@ -9,7 +9,8 @@ import {
   LogOut,
   ArrowLeft,
   ImagePlus,
-  X
+  X,
+  Images
 } from 'lucide-react';
 import './Admin.css';
 
@@ -21,6 +22,11 @@ const emptyEvent = {
   description: '',
   eventDate: '',
   location: ''
+};
+
+const emptyGalleryForm = {
+  caption: '',
+  eventId: ''
 };
 
 async function apiRequest(endpoint, options = {}) {
@@ -84,8 +90,19 @@ export default function Admin() {
   const [password, setPassword] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
 
+  const [activeTab, setActiveTab] = useState('events');
+
   const [events, setEvents] = useState([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
+
+  const [galleryImages, setGalleryImages] = useState([]);
+  const [loadingGallery, setLoadingGallery] = useState(false);
+  const [galleryForm, setGalleryForm] = useState(emptyGalleryForm);
+  const [galleryEditingId, setGalleryEditingId] = useState(null);
+  const [showGalleryForm, setShowGalleryForm] = useState(false);
+  const [gallerySaving, setGallerySaving] = useState(false);
+  const [selectedGalleryImage, setSelectedGalleryImage] = useState(null);
+  const [galleryImagePreview, setGalleryImagePreview] = useState('');
 
   const [eventForm, setEventForm] = useState(emptyEvent);
   const [editingId, setEditingId] = useState(null);
@@ -115,6 +132,18 @@ export default function Admin() {
     return () => URL.revokeObjectURL(previewUrl);
   }, [selectedImage]);
 
+  useEffect(() => {
+    if (!selectedGalleryImage) {
+      setGalleryImagePreview('');
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(selectedGalleryImage);
+    setGalleryImagePreview(previewUrl);
+
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [selectedGalleryImage]);
+
   async function checkSession() {
     setCheckingSession(true);
 
@@ -123,7 +152,7 @@ export default function Admin() {
 
       setAuthenticated(true);
       setAdminEmail(data.email || '');
-      await loadEvents();
+      await Promise.all([loadEvents(), loadGallery()]);
     } catch {
       setAuthenticated(false);
     } finally {
@@ -144,6 +173,19 @@ export default function Admin() {
     }
   }
 
+  async function loadGallery() {
+    setLoadingGallery(true);
+
+    try {
+      const data = await apiRequest('/gallery/admin');
+      setGalleryImages(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoadingGallery(false);
+    }
+  }
+
   async function handleLogin(event) {
     event.preventDefault();
     setError('');
@@ -160,7 +202,7 @@ export default function Admin() {
       setPassword('');
       setFeedback('Welcome back. You are now logged in.');
 
-      await loadEvents();
+      await Promise.all([loadEvents(), loadGallery()]);
     } catch (err) {
       setError(err.message);
     }
@@ -176,7 +218,10 @@ export default function Admin() {
     setAuthenticated(false);
     setAdminEmail('');
     setEvents([]);
+    setGalleryImages([]);
     setShowForm(false);
+    setShowGalleryForm(false);
+    setSelectedGalleryImage(null);
     setSelectedImage(null);
     setExistingImageId(null);
     setError('');
@@ -373,6 +418,166 @@ export default function Admin() {
     }
   }
 
+  function startNewGalleryImage() {
+    setGalleryEditingId(null);
+    setGalleryForm(emptyGalleryForm);
+    setSelectedGalleryImage(null);
+    setShowGalleryForm(true);
+    setError('');
+    setFeedback('');
+  }
+
+  function startEditingGalleryImage(image) {
+    setGalleryEditingId(image.id);
+    setGalleryForm({
+      caption: image.caption || '',
+      eventId: image.eventId ? String(image.eventId) : ''
+    });
+    setSelectedGalleryImage(null);
+    setShowGalleryForm(true);
+    setError('');
+    setFeedback('');
+  }
+
+  function cancelGalleryForm() {
+    setShowGalleryForm(false);
+    setGalleryEditingId(null);
+    setGalleryForm(emptyGalleryForm);
+    setSelectedGalleryImage(null);
+    setError('');
+  }
+
+  function updateGalleryField(field, value) {
+    setGalleryForm(previous => ({
+      ...previous,
+      [field]: value
+    }));
+  }
+
+  function handleGalleryImageChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setError('');
+    setFeedback('');
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Please select a JPEG, PNG or WebP image.');
+      event.target.value = '';
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError('The image must be 5 MB or smaller.');
+      event.target.value = '';
+      return;
+    }
+
+    setSelectedGalleryImage(file);
+    event.target.value = '';
+  }
+
+  async function uploadGalleryImage(imageId) {
+    if (!selectedGalleryImage) return;
+
+    const formData = new FormData();
+    formData.append('file', selectedGalleryImage);
+
+    await apiRequest(`/gallery/${imageId}/image`, {
+      method: 'POST',
+      body: formData
+    });
+  }
+
+  async function handleSaveGalleryImage(event) {
+    event.preventDefault();
+
+    if (!galleryEditingId && !selectedGalleryImage) {
+      setError('Please choose an image to upload.');
+      return;
+    }
+
+    setGallerySaving(true);
+    setError('');
+    setFeedback('');
+
+    try {
+      const payload = {
+        caption: galleryForm.caption.trim(),
+        eventId: galleryForm.eventId ? Number(galleryForm.eventId) : null
+      };
+
+      const endpoint = galleryEditingId
+        ? `/gallery/${galleryEditingId}`
+        : '/gallery';
+
+      const savedImage = await apiRequest(endpoint, {
+        method: galleryEditingId ? 'PUT' : 'POST',
+        body: JSON.stringify(payload)
+      });
+
+      const imageId = galleryEditingId || savedImage.id;
+
+      if (selectedGalleryImage) {
+        await uploadGalleryImage(imageId);
+      }
+
+      setFeedback(
+        selectedGalleryImage
+          ? 'Gallery image and details saved successfully.'
+          : 'Gallery details updated successfully.'
+      );
+      cancelGalleryForm();
+      await loadGallery();
+    } catch (err) {
+      setError(err.message);
+      await loadGallery();
+    } finally {
+      setGallerySaving(false);
+    }
+  }
+
+  async function toggleGalleryPublish(image) {
+    setError('');
+    setFeedback('');
+
+    try {
+      const published = !image.isPublished;
+      await apiRequest(
+        `/gallery/${image.id}/publish?published=${published}`,
+        { method: 'PATCH' }
+      );
+
+      setFeedback(
+        published
+          ? 'Gallery image published successfully.'
+          : 'Gallery image unpublished successfully.'
+      );
+      await loadGallery();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function deleteGalleryImage(image) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete this gallery image? This cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setError('');
+    setFeedback('');
+
+    try {
+      await apiRequest(`/gallery/${image.id}`, { method: 'DELETE' });
+      setFeedback('Gallery image deleted successfully.');
+      await loadGallery();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   if (checkingSession) {
     return (
       <div className="admin-login-layout">
@@ -488,12 +693,32 @@ export default function Admin() {
         )}
 
         <div className="admin-tabs">
-          <button className="admin-tab active" type="button">
+          <button
+            className={`admin-tab ${activeTab === 'events' ? 'active' : ''}`}
+            type="button"
+            onClick={() => {
+              setActiveTab('events');
+              setError('');
+              setFeedback('');
+            }}
+          >
             <CalendarDays size={15} /> Events
+          </button>
+          <button
+            className={`admin-tab ${activeTab === 'gallery' ? 'active' : ''}`}
+            type="button"
+            onClick={() => {
+              setActiveTab('gallery');
+              setError('');
+              setFeedback('');
+              loadGallery();
+            }}
+          >
+            <Images size={15} /> Gallery
           </button>
         </div>
 
-        <section className="admin-panel">
+        {activeTab === 'events' && <section className="admin-panel">
           <div className="admin-panel-header">
             <h2>Manage events</h2>
 
@@ -707,7 +932,152 @@ export default function Admin() {
               ))}
             </div>
           )}
-        </section>
+        </section>}
+
+        {activeTab === 'gallery' && (
+          <section className="admin-panel">
+            <div className="admin-panel-header">
+              <div>
+                <h2>Manage gallery</h2>
+                <p>Add photographs and optionally connect them to an event.</p>
+              </div>
+
+              {!showGalleryForm && (
+                <button
+                  type="button"
+                  className="admin-primary-button"
+                  onClick={startNewGalleryImage}
+                >
+                  <Plus size={16} /> Add image
+                </button>
+              )}
+            </div>
+
+            {showGalleryForm && (
+              <form className="admin-form" onSubmit={handleSaveGalleryImage}>
+                <h3>{galleryEditingId ? 'Edit gallery image' : 'Add a gallery image'}</h3>
+
+                <div className="admin-field">
+                  <label htmlFor="gallery-caption">Caption</label>
+                  <input
+                    id="gallery-caption"
+                    type="text"
+                    value={galleryForm.caption}
+                    onChange={event => updateGalleryField('caption', event.target.value)}
+                    minLength={2}
+                    maxLength={200}
+                    placeholder="Describe this photograph"
+                    required
+                  />
+                </div>
+
+                <div className="admin-field">
+                  <label htmlFor="gallery-event">Related event (optional)</label>
+                  <select
+                    id="gallery-event"
+                    value={galleryForm.eventId}
+                    onChange={event => updateGalleryField('eventId', event.target.value)}
+                  >
+                    <option value="">Not linked to an event</option>
+                    {events.map(item => (
+                      <option key={item.id} value={item.id}>{item.title}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="admin-field">
+                  <label htmlFor="gallery-image">Photograph</label>
+                  <input
+                    id="gallery-image"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleGalleryImageChange}
+                  />
+                  <small>JPEG, PNG or WebP. Maximum file size: 5 MB. Choose a new file to replace the current image.</small>
+                </div>
+
+                {galleryImagePreview ? (
+                  <div className="admin-image-preview">
+                    <img src={galleryImagePreview} alt="Selected gallery image preview" />
+                    <button
+                      type="button"
+                      className="admin-action-button danger"
+                      onClick={() => setSelectedGalleryImage(null)}
+                    >
+                      <X size={14} /> Remove selection
+                    </button>
+                  </div>
+                ) : (
+                  <div className="admin-image-placeholder">
+                    <ImagePlus size={24} />
+                    <span>{galleryEditingId ? 'No replacement image selected' : 'No image selected'}</span>
+                  </div>
+                )}
+
+                <div className="admin-event-actions">
+                  <button className="admin-primary-button" type="submit" disabled={gallerySaving}>
+                    {gallerySaving ? 'Saving...' : galleryEditingId ? 'Save changes' : 'Add image'}
+                  </button>
+                  <button className="admin-secondary-button" type="button" onClick={cancelGalleryForm} disabled={gallerySaving}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {showGalleryForm && <hr />}
+
+            {loadingGallery ? (
+              <div className="admin-loading">Loading gallery...</div>
+            ) : galleryImages.length === 0 ? (
+              <div className="admin-empty">
+                <Images size={30} />
+                <p>No gallery images have been added yet.</p>
+                <p>Use "Add image" to upload the centre's first photograph.</p>
+              </div>
+            ) : (
+              <div className="admin-event-list">
+                {galleryImages.map(image => (
+                  <article className="admin-event-card" key={image.id}>
+                    {image.hasImage && (
+                      <img
+                        className="admin-event-cover"
+                        src={`${API_URL}/gallery/${image.id}/image`}
+                        alt={image.caption || 'Gallery photograph'}
+                      />
+                    )}
+
+                    <div className="admin-event-info">
+                      <h3>{image.caption}</h3>
+                      <p>{image.eventId ? `Linked to event #${image.eventId}` : 'Not linked to an event'}</p>
+                      <span className={`admin-status ${image.isPublished ? 'published' : ''}`}>
+                        {image.isPublished ? 'Published' : 'Unpublished'}
+                      </span>
+                      {!image.hasImage && <p>Image file still needs to be uploaded.</p>}
+                    </div>
+
+                    <div className="admin-event-actions">
+                      <button type="button" className="admin-action-button" onClick={() => startEditingGalleryImage(image)}>
+                        <Pencil size={13} /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-action-button"
+                        onClick={() => toggleGalleryPublish(image)}
+                        disabled={!image.hasImage && !image.isPublished}
+                      >
+                        {image.isPublished ? 'Unpublish' : 'Publish'}
+                      </button>
+                      <button type="button" className="admin-action-button danger" onClick={() => deleteGalleryImage(image)}>
+                        <Trash2 size={13} /> Delete
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </main>
     </div>
   );
