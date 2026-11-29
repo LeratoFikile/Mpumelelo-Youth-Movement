@@ -50,12 +50,15 @@ builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 
 // Configure CORS for the React frontend
+var frontendOrigin = builder.Configuration["FrontendOrigin"]
+    ?? "http://localhost:5173";
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendPolicy", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(frontendOrigin)
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();

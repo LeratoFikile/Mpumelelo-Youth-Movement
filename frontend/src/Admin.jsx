@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import './Admin.css';
 
-const API_URL = 'http://localhost:5044/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5044/api';
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const emptyEvent = {

@@ -8,7 +8,7 @@ import {
 import './App.css'
 import Admin from './Admin'
 
-const API_BASE_URL = 'http://localhost:5044/api'
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5044/api'
 
 const programmes = [
   {
