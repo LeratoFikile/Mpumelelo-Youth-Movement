@@ -86,7 +86,13 @@ namespace Mpumelelo.Api.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("CoverImage")
+                    b.Property<string>("CoverImageContentType")
+                        .HasColumnType("text");
+
+                    b.Property<byte[]>("CoverImageData")
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("CoverImageFileName")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")

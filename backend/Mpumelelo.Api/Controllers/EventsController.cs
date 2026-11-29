@@ -12,6 +12,8 @@ namespace Mpumelelo.Api.Controllers;
 [Route("api/[controller]")]
 public class EventsController : ControllerBase
 {
+    private const long MaxImageSize = 5 * 1024 * 1024;
+
     private readonly AppDbContext _context;
 
     public EventsController(AppDbContext context)
@@ -19,7 +21,6 @@ public class EventsController : ControllerBase
         _context = context;
     }
 
-    // Public: Get all published events
     [HttpGet]
     public async Task<IActionResult> GetEvents()
     {
@@ -31,7 +32,6 @@ public class EventsController : ControllerBase
         return Ok(events);
     }
 
-    // Public: Get one published event
     [HttpGet("{id}")]
     public async Task<IActionResult> GetEvent(int id)
     {
@@ -43,7 +43,6 @@ public class EventsController : ControllerBase
         return Ok(eventItem);
     }
 
-    // Admin: Get all events, including unpublished events
     [Authorize(Roles = "Admin")]
     [HttpGet("admin")]
     public async Task<IActionResult> GetAllEvents()
@@ -55,7 +54,6 @@ public class EventsController : ControllerBase
         return Ok(events);
     }
 
-    // Admin: Create an event
     [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> CreateEvent(EventRequest request)
@@ -83,7 +81,6 @@ public class EventsController : ControllerBase
         );
     }
 
-    // Admin: Update an event
     [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateEvent(
@@ -108,7 +105,6 @@ public class EventsController : ControllerBase
         return Ok(eventItem);
     }
 
-    // Admin: Publish or unpublish an event
     [Authorize(Roles = "Admin")]
     [HttpPatch("{id}/publish")]
     public async Task<IActionResult> SetEventPublished(
@@ -128,7 +124,6 @@ public class EventsController : ControllerBase
         return Ok(eventItem);
     }
 
-    // Admin: Delete an event
     [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteEvent(int id)
@@ -142,5 +137,110 @@ public class EventsController : ControllerBase
         await _context.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    // Admin: Upload or replace an event cover image.
+    [Authorize(Roles = "Admin")]
+    [HttpPost("{id}/cover-image")]
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    public async Task<IActionResult> UploadCoverImage(
+        int id,
+        IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest(new { message = "Please select an image." });
+
+        if (file.Length > MaxImageSize)
+            return BadRequest(new { message = "The image must be 5 MB or smaller." });
+
+        var eventItem = await _context.Events.FindAsync(id);
+
+        if (eventItem == null)
+            return NotFound(new { message = "Event not found." });
+
+        await using var stream = new MemoryStream();
+        await file.CopyToAsync(stream);
+
+        var imageData = stream.ToArray();
+
+        string? contentType = null;
+
+        if (imageData.Length >= 3 &&
+            imageData[0] == 0xFF &&
+            imageData[1] == 0xD8 &&
+            imageData[2] == 0xFF)
+        {
+            contentType = "image/jpeg";
+        }
+        else if (imageData.Length >= 8 &&
+            imageData[0] == 0x89 &&
+            imageData[1] == 0x50 &&
+            imageData[2] == 0x4E &&
+            imageData[3] == 0x47 &&
+            imageData[4] == 0x0D &&
+            imageData[5] == 0x0A &&
+            imageData[6] == 0x1A &&
+            imageData[7] == 0x0A)
+        {
+            contentType = "image/png";
+        }
+        else if (imageData.Length >= 12 &&
+            imageData[0] == 0x52 &&
+            imageData[1] == 0x49 &&
+            imageData[2] == 0x46 &&
+            imageData[3] == 0x46 &&
+            imageData[8] == 0x57 &&
+            imageData[9] == 0x45 &&
+            imageData[10] == 0x42 &&
+            imageData[11] == 0x50)
+        {
+            contentType = "image/webp";
+        }
+
+        if (contentType == null)
+        {
+            return BadRequest(new
+            {
+                message = "Only valid JPEG, PNG, and WebP images are supported."
+            });
+        }
+
+        eventItem.CoverImageData = imageData;
+        eventItem.CoverImageContentType = contentType;
+        eventItem.CoverImageFileName = Path.GetFileName(file.FileName);
+        eventItem.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            message = "Event cover image uploaded successfully.",
+            eventId = eventItem.Id,
+            hasCoverImage = true
+        });
+    }
+
+    // Public for published events; authenticated admins can also preview unpublished events.
+    [HttpGet("{id}/cover-image")]
+    public async Task<IActionResult> GetCoverImage(int id)
+    {
+        var eventItem = await _context.Events.FindAsync(id);
+
+        if (eventItem == null ||
+            (!eventItem.IsPublished && !User.IsInRole("Admin")))
+        {
+            return NotFound();
+        }
+
+        if (eventItem.CoverImageData == null ||
+            string.IsNullOrWhiteSpace(eventItem.CoverImageContentType))
+        {
+            return NotFound();
+        }
+
+        return File(
+            eventItem.CoverImageData,
+            eventItem.CoverImageContentType
+        );
     }
 }

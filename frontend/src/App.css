@@ -1254,3 +1254,136 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Events */
+.events-section {
+  padding: 95px 8%;
+  background: var(--cream);
+}
+
+.events-section .section-heading {
+  max-width: 650px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.events-section .section-label {
+  justify-content: center;
+}
+
+.events-section .section-heading h2 {
+  color: var(--blue);
+  font-family: 'Patrick Hand', cursive;
+  font-size: clamp(43px, 5vw, 60px);
+  font-weight: 400;
+  margin: 18px 0 10px;
+}
+
+.events-section .section-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 1250px;
+  margin: 45px auto 0;
+}
+
+.event-card {
+  overflow: hidden;
+  background: #fffdf9;
+  border: 1px solid var(--border);
+  border-radius: 18px 14px 20px 15px;
+  box-shadow: 0 5px 15px #20334d0a;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.event-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 22px #20334d15;
+}
+
+.event-card-image {
+  display: block;
+  width: 100%;
+  height: 205px;
+  object-fit: cover;
+}
+
+.event-card-content {
+  padding: 23px;
+}
+
+.event-card-date {
+  display: inline-block;
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+.event-card-content h3 {
+  color: var(--blue);
+  font-family: 'Fredoka', sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  margin: 0 0 12px;
+}
+
+.event-card-content p {
+  color: #6d7780;
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 0 0 15px;
+  white-space: pre-line;
+}
+
+.event-card-location {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.events-message {
+  max-width: 600px;
+  margin: 40px auto 0;
+  padding: 25px;
+  background: #fffdf9;
+  border: 1px dashed #d9d0c1;
+  border-radius: 15px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (max-width: 950px) {
+  .events-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .events-section {
+    padding: 70px 7%;
+  }
+
+  .events-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    margin-top: 35px;
+  }
+
+  .event-card-image {
+    height: 220px;
+  }
+
+  .event-card-content {
+    padding: 20px;
+  }
+}

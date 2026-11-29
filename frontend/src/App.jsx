@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import {
   Menu, X, Heart, ArrowRight, BookOpen, Users,
@@ -7,6 +7,7 @@ import {
   Palette, Music, ChevronDown, Send, CheckCircle, AlertCircle
 } from 'lucide-react'
 import './App.css'
+import Admin from './Admin'
 
 const programmes = [
   {
@@ -92,7 +93,7 @@ function ImagePlaceholder({ label, className = '' }) {
   )
 }
 
-function App() {
+function PublicSite() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const [formData, setFormData] = useState({
@@ -104,6 +105,47 @@ function App() {
 
   const [formStatus, setFormStatus] = useState('idle')
   const [formFeedback, setFormFeedback] = useState('')
+  const [events, setEvents] = useState([])
+const [eventsLoading, setEventsLoading] = useState(true)
+const [eventsError, setEventsError] = useState('')
+
+useEffect(() => {
+  async function loadEvents() {
+    try {
+      const response = await fetch('http://localhost:5044/api/events')
+
+      if (!response.ok) {
+        throw new Error('Unable to load events right now.')
+      }
+
+      const data = await response.json()
+      setEvents(Array.isArray(data) ? data : [])
+    } catch (error) {
+      setEventsError(
+        error.message === 'Failed to fetch'
+          ? 'Events are temporarily unavailable. Please try again later.'
+          : error.message
+      )
+    } finally {
+      setEventsLoading(false)
+    }
+  }
+
+  loadEvents()
+}, [])
+const now = new Date()
+
+const upcomingEvents = events
+  .filter(event => new Date(event.eventDate) >= now)
+  .sort((a, b) => new Date(a.eventDate) - new Date(b.eventDate))
+
+const pastEvents = events
+  .filter(event => new Date(event.eventDate) < now)
+  .sort((a, b) => new Date(b.eventDate) - new Date(a.eventDate))
+
+const displayedEvents = upcomingEvents.length > 0
+  ? upcomingEvents
+  : pastEvents
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -202,6 +244,7 @@ function App() {
             ['Home', '#home'],
             ['Our Story', '#about'],
             ['What We Do', '#programmes'],
+            ['Events', '#events'],
             ['Get Involved', '#involved'],
             ['Contact', '#contact'],
           ].map(([label, link]) => (
@@ -397,6 +440,64 @@ function App() {
             will be confirmed before publication.
           </p>
         </section>
+
+        {/* Events Section */}
+<section className="events-section" id="events">
+  <div className="container">
+    <Reveal>
+      <div className="section-heading">
+        <span className="section-label">03 — WHAT'S HAPPENING</span>
+        <h2>Our Events</h2>
+        <p>
+          Discover the activities and moments bringing our youth community together.
+        </p>
+      </div>
+    </Reveal>
+
+    {eventsLoading ? (
+      <p className="events-message">Loading events...</p>
+    ) : eventsError ? (
+      <p className="events-message">{eventsError}</p>
+    ) : displayedEvents.length === 0 ? (
+      <p className="events-message">
+        There are no events to display right now. Please check back soon.
+      </p>
+    ) : (
+      <div className="events-grid">
+        {displayedEvents.map(event => (
+          <article className="event-card" key={event.id}>
+            {event.hasCoverImage && (
+              <img
+                className="event-card-image"
+                src={`http://localhost:5044/api/events/${event.id}/cover-image`}
+                alt={event.title}
+              />
+            )}
+
+            <div className="event-card-content">
+              <span className="event-card-date">
+                {new Date(event.eventDate).toLocaleDateString('en-ZA', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric'
+                })}
+              </span>
+
+              <h3>{event.title}</h3>
+              <p>{event.description}</p>
+
+              {event.location && (
+                <span className="event-card-location">
+                  {event.location}
+                </span>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+  </div>
+</section>
 
         <section className="impact-section">
           <div className="impact-doodle"><Star /><Sparkles /></div>
@@ -602,6 +703,7 @@ function App() {
             <a href="#home">Home</a>
             <a href="#about">Our Story</a>
             <a href="#programmes">What We Do</a>
+            <a href="#events">Events</a>
             <a href="#involved">Get Involved</a>
           </div>
 
@@ -646,6 +748,14 @@ function App() {
       </a>
     </div>
   )
+}
+
+function App() {
+  if (window.location.pathname.startsWith('/admin')) {
+    return <Admin />
+  }
+
+  return <PublicSite />
 }
 
 export default App

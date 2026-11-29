@@ -1,3 +1,6 @@
+
+using System.Text.Json.Serialization;
+
 namespace Mpumelelo.Api.Models;
 
 public class Event
@@ -12,7 +15,14 @@ public class Event
 
     public string? Location { get; set; }
 
-    public string? CoverImage { get; set; }
+    [JsonIgnore]
+    public byte[]? CoverImageData { get; set; }
+
+    public string? CoverImageContentType { get; set; }
+
+    public string? CoverImageFileName { get; set; }
+
+    public bool HasCoverImage => CoverImageData is { Length: > 0 };
 
     public bool IsPublished { get; set; } = false;
 
