@@ -1693,12 +1693,40 @@ button {
   padding: 23px;
 }
 
+.event-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
 .event-card-date {
   display: inline-block;
   color: var(--red);
   font-size: 11px;
   font-weight: 900;
-  margin-bottom: 10px;
+}
+
+.event-card-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.event-card-status.upcoming {
+  background: #e2f4e8;
+  color: #267644;
+}
+
+.event-card-status.passed {
+  background: #eef0f2;
+  color: #66717c;
 }
 
 .event-card-content h3 {

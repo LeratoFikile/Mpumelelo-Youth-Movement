@@ -82,7 +82,19 @@ function Logo() {
   )
 }
 
+function hasEventPassed(eventDate, referenceDate = new Date()) {
+  const eventDay = new Date(eventDate)
+  const today = new Date(referenceDate)
+
+  eventDay.setHours(0, 0, 0, 0)
+  today.setHours(0, 0, 0, 0)
+
+  return eventDay < today
+}
+
 function EventCard({ event }) {
+  const eventHasPassed = hasEventPassed(event.eventDate)
+
   return (
     <article className="event-card">
       {event.hasCoverImage && (
@@ -95,13 +107,18 @@ function EventCard({ event }) {
       )}
 
       <div className="event-card-content">
-        <span className="event-card-date">
-          {new Date(event.eventDate).toLocaleDateString('en-ZA', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-          })}
-        </span>
+        <div className="event-card-meta">
+          <span className="event-card-date">
+            {new Date(event.eventDate).toLocaleDateString('en-ZA', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric'
+            })}
+          </span>
+          <span className={`event-card-status ${eventHasPassed ? 'passed' : 'upcoming'}`}>
+            {eventHasPassed ? 'Passed' : 'Upcoming'}
+          </span>
+        </div>
 
         <h3>{event.title}</h3>
         <p>{event.description}</p>
@@ -295,14 +312,12 @@ function PublicSite() {
     loadGallery()
   }, [])
 
-  const now = new Date()
-
   const upcomingEvents = events
-    .filter(event => new Date(event.eventDate) >= now)
+    .filter(event => !hasEventPassed(event.eventDate))
     .sort((a, b) => new Date(a.eventDate) - new Date(b.eventDate))
 
   const pastEvents = events
-    .filter(event => new Date(event.eventDate) < now)
+    .filter(event => hasEventPassed(event.eventDate))
     .sort((a, b) => new Date(b.eventDate) - new Date(a.eventDate))
 
   const displayedEvents = upcomingEvents.length > 0
