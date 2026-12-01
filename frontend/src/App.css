@@ -1025,6 +1025,33 @@ button {
   line-height: 1.5;
 }
 
+.whatsapp-contact-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px auto 0;
+  padding: 12px 20px;
+  border-radius: 30px;
+  background: #25d366;
+  color: #123b25;
+  box-shadow: 0 4px 0 #159447;
+  font-size: 13px;
+  font-weight: 900;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.whatsapp-contact-button:hover {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #159447;
+}
+
+.whatsapp-contact-button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
 .contact-form-wrap {
   max-width: 760px;
   margin: 35px auto 0;
@@ -1545,6 +1572,11 @@ button {
     grid-template-columns: 1fr;
     gap: 9px;
     margin-top: 20px;
+  }
+
+  .whatsapp-contact-button {
+    display: flex;
+    width: 100%;
   }
 
   .form-field,

@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import {
   Menu, X, Heart, ArrowRight, BookOpen, Users,
   HandHeart, Star, Sparkles, Palette, ChevronDown,
-  Send, CheckCircle, AlertCircle
+  Send, CheckCircle, AlertCircle, MessageCircle
 } from 'lucide-react'
 import './App.css'
 import Admin from './Admin'
@@ -817,6 +817,15 @@ function PublicSite() {
                 <span>Follow Mpumelelo Youth Movement</span>
               </a>
             </div>
+            <a
+              className="whatsapp-contact-button"
+              href="https://wa.me/27604394410"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageCircle size={19} />
+              Chat with us on WhatsApp
+            </a>
           </Reveal>
 
           <Reveal className="contact-form-wrap" delay={0.15}>
