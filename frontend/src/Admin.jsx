@@ -1,7 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
-  ShieldCheck,
   CalendarDays,
   Plus,
   Pencil,
@@ -13,6 +12,7 @@ import {
   Images
 } from 'lucide-react';
 import './Admin.css';
+import logoImage from './assets/logo.png';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5044/api';
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -635,12 +635,10 @@ export default function Admin() {
       <div className="admin-login-layout">
         <div className="admin-login-card">
           <div className="admin-login-brand">
-            <div className="admin-brand-icon">
-              <ShieldCheck size={30} />
-            </div>
+            <img className="admin-brand-logo login-logo" src={logoImage} alt="Mpumelelo Youth Movement" />
 
-            <h1>Mpumelelo Admin</h1>
-            <p>Sign in to manage the youth centre website.</p>
+            <h1>Mpumelelo Youth Movement</h1>
+            <p>Sign in to manage the MYM website.</p>
           </div>
 
           {error && (
@@ -693,12 +691,10 @@ export default function Admin() {
     <div className="admin-page">
       <header className="admin-topbar">
         <div className="admin-brand">
-          <div className="admin-brand-icon">
-            <ShieldCheck size={23} />
-          </div>
+          <img className="admin-brand-logo" src={logoImage} alt="Mpumelelo Youth Movement" />
 
           <div>
-            <strong>Mpumelelo</strong>
+            <strong>Mpumelelo Youth Movement</strong>
             <small>ADMINISTRATION</small>
           </div>
         </div>
@@ -716,7 +712,7 @@ export default function Admin() {
         <div className="admin-heading">
           <h1>Welcome back!</h1>
           <p>
-            Manage your centre's website and keep its information up to date.
+            Manage MYM events and gallery images.
           </p>
 
           {adminEmail && <p>Signed in as {adminEmail}</p>}

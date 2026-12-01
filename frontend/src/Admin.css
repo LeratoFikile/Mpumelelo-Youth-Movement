@@ -13,30 +13,37 @@
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(251, 248, 240, 0.96);
   border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
 }
 
 .admin-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   color: var(--blue);
 }
 
-.admin-brand-icon {
-  width: 43px;
-  height: 43px;
-  display: grid;
-  place-items: center;
-  background: #eaf1fb;
-  border-radius: 13px;
+.admin-brand-logo {
+  display: block;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: white;
+  object-fit: contain;
 }
 
 .admin-brand strong {
   display: block;
   font-family: 'Fredoka', sans-serif;
-  font-size: 19px;
+  font-size: 20px;
+  font-weight: 600;
 }
 
 .admin-brand small {
@@ -57,16 +64,27 @@
   color: var(--blue);
   font-size: 12px;
   font-weight: 800;
+  transition: color 0.2s ease;
+}
+
+.admin-topbar-actions a:hover {
+  color: var(--red);
 }
 
 .admin-topbar-actions button {
-  border: 0;
-  border-radius: 10px;
-  padding: 10px 16px;
+  border: 1px solid #f1d8d8;
+  border-radius: 12px;
+  padding: 11px 16px;
   background: #fff0f0;
   color: var(--red);
   font-size: 12px;
   font-weight: 900;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-topbar-actions button:hover {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #f1d8d8;
 }
 
 .admin-main {
@@ -76,7 +94,7 @@
 }
 
 .admin-heading {
-  margin-bottom: 30px;
+  margin-bottom: 32px;
 }
 
 .admin-heading h1 {
@@ -116,12 +134,16 @@
   border-bottom-color: var(--red);
 }
 
+.admin-tab:hover:not(.active) {
+  color: var(--red);
+}
+
 .admin-panel {
   padding: 26px;
   background: white;
   border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: 0 6px 20px #20334d08;
+  border-radius: 18px 14px 21px 16px;
+  box-shadow: 0 8px 24px #20334d0c;
 }
 
 .admin-panel-header {
@@ -146,13 +168,21 @@
   justify-content: center;
   align-items: center;
   gap: 8px;
-  padding: 12px 17px;
+  min-height: 43px;
+  padding: 11px 17px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--red);
   color: white;
   font-size: 12px;
   font-weight: 900;
+  box-shadow: 0 4px 0 var(--red-dark);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.admin-primary-button:hover:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--red-dark);
 }
 
 .admin-primary-button:disabled {
@@ -163,11 +193,17 @@
 .admin-secondary-button {
   padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   background: white;
   color: var(--blue);
   font-size: 12px;
   font-weight: 800;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-secondary-button:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: #eaf1fb;
 }
 
 .admin-form {
@@ -500,6 +536,7 @@
   padding: 38px;
   background: white;
   border: 1px solid var(--border);
+  border-top: 4px solid var(--red);
   border-radius: 22px;
   box-shadow: 0 15px 45px #20334d12;
 }
@@ -512,11 +549,11 @@
   margin-bottom: 28px;
 }
 
-.admin-login-brand .admin-brand-icon {
-  width: 62px;
-  height: 62px;
+.admin-login-brand .login-logo {
+  width: 100px;
+  height: 100px;
   margin-bottom: 13px;
-  color: var(--blue);
+  border-radius: 18px;
 }
 
 .admin-login-brand h1 {
@@ -540,17 +577,58 @@
 }
 
 .admin-back-link {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
   margin-top: 22px;
   text-align: center;
   color: var(--blue);
   font-size: 12px;
   font-weight: 800;
+  transition: color 0.2s ease;
+}
+
+.admin-back-link:hover {
+  color: var(--red);
+}
+
+.admin-page button:focus-visible,
+.admin-login-layout button:focus-visible,
+.admin-back-link:focus-visible,
+.admin-topbar-actions a:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
 }
 
 @media (max-width: 650px) {
   .admin-topbar {
     padding: 13px 5%;
+    flex-wrap: wrap;
+  }
+
+  .admin-topbar-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .admin-brand-logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .admin-brand strong {
+    font-size: 16px;
+  }
+
+  .admin-brand small {
+    font-size: 9px;
+    letter-spacing: 0.7px;
+  }
+
+  .admin-topbar-actions button {
+    padding: 9px 11px;
   }
 
   .admin-main {
