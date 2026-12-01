@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import {
   Menu, X, Heart, ArrowRight, BookOpen, Users,
@@ -7,6 +7,9 @@ import {
 } from 'lucide-react'
 import './App.css'
 import Admin from './Admin'
+import aboutImage from './assets/about.jpeg'
+import homeHeroImage from './assets/homepagehero.jpeg'
+import logoImage from './assets/logo.jpeg'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5044/api'
 
@@ -67,18 +70,144 @@ function Reveal({ children, className = '', delay = 0 }) {
   )
 }
 
-function LogoPlaceholder() {
+function Logo() {
   return (
     <a href="#home" className="brand" aria-label="Mpumelelo Youth Centre home">
-      <div className="logo-placeholder">
-        <Users size={27} />
-        <Sparkles size={13} className="logo-sparkle" />
-      </div>
+      <img className="brand-logo" src={logoImage} alt="Mpumelelo Youth Movement" />
       <span className="brand-name">
         MPUMELELO
         <small>YOUTH CENTRE</small>
       </span>
     </a>
+  )
+}
+
+function EventCard({ event }) {
+  return (
+    <article className="event-card">
+      {event.hasCoverImage && (
+        <img
+          className="event-card-image"
+          src={`${API_BASE_URL}/events/${event.id}/cover-image`}
+          alt={`${event.title} event`}
+          loading="lazy"
+        />
+      )}
+
+      <div className="event-card-content">
+        <span className="event-card-date">
+          {new Date(event.eventDate).toLocaleDateString('en-ZA', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          })}
+        </span>
+
+        <h3>{event.title}</h3>
+        <p>{event.description}</p>
+
+        {event.location && (
+          <span className="event-card-location">{event.location}</span>
+        )}
+      </div>
+    </article>
+  )
+}
+
+function GalleryCard({ image }) {
+  return (
+    <article className="gallery-card">
+      {image.hasImage ? (
+        <img
+          className="gallery-card-image"
+          src={`${API_BASE_URL}/gallery/${image.id}/image`}
+          alt={image.caption || 'Mpumelelo Youth Centre community moment'}
+          loading="lazy"
+        />
+      ) : (
+        <div className="gallery-image-placeholder">
+          <ImagePlaceholder label="PHOTO COMING SOON" />
+        </div>
+      )}
+
+      {image.caption && (
+        <div className="gallery-card-caption">
+          <p>{image.caption}</p>
+          {image.eventId && <small>Event photo</small>}
+        </div>
+      )}
+    </article>
+  )
+}
+
+function ViewAllModal({ title, description, onClose, children }) {
+  const closeButtonRef = useRef(null)
+
+  useEffect(() => {
+    const previousFocus = document.activeElement
+    const previousOverflow = document.body.style.overflow
+
+    document.body.style.overflow = 'hidden'
+    closeButtonRef.current?.focus()
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        onClose()
+      } else if (event.key === 'Tab') {
+        event.preventDefault()
+        closeButtonRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', handleKeyDown)
+      previousFocus?.focus?.()
+    }
+  }, [onClose])
+
+  return (
+    <motion.div
+      className="view-all-backdrop"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={event => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <motion.section
+        className="view-all-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="view-all-title"
+        aria-describedby="view-all-description"
+        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12, scale: 0.98 }}
+        transition={{ duration: 0.2 }}
+      >
+        <header className="view-all-header">
+          <div>
+            <span className="section-label">MPUMELELO YOUTH CENTRE</span>
+            <h2 id="view-all-title">{title}</h2>
+            <p id="view-all-description">{description}</p>
+          </div>
+          <button
+            ref={closeButtonRef}
+            className="view-all-close"
+            type="button"
+            onClick={onClose}
+            aria-label={`Close ${title.toLowerCase()}`}
+          >
+            <X size={21} />
+          </button>
+        </header>
+        <div className="view-all-content">{children}</div>
+      </motion.section>
+    </motion.div>
   )
 }
 
@@ -96,6 +225,7 @@ function ImagePlaceholder({ label, className = '' }) {
 
 function PublicSite() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [activeModal, setActiveModal] = useState(null)
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -178,6 +308,9 @@ function PublicSite() {
   const displayedEvents = upcomingEvents.length > 0
     ? upcomingEvents
     : pastEvents
+  const allEvents = [...upcomingEvents, ...pastEvents]
+  const initialEvents = displayedEvents.slice(0, 3)
+  const initialGallery = gallery.slice(0, 3)
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -257,7 +390,7 @@ function PublicSite() {
       </div>
 
       <header className="navbar">
-        <LogoPlaceholder />
+        <Logo />
 
         <button
           className="mobile-menu-button"
@@ -340,9 +473,10 @@ function PublicSite() {
               transition={{ duration: 1, delay: 0.2 }}
             >
               <div className="paint-frame">
-                <ImagePlaceholder
-                  label="CENTRE & COMMUNITY PHOTOS"
+                <img
                   className="hero-image"
+                  src={homeHeroImage}
+                  alt="Mpumelelo Youth Movement members gathered outside the centre"
                 />
               </div>
 
@@ -373,9 +507,10 @@ function PublicSite() {
 
           <div className="about-grid">
             <Reveal className="about-photo-wrap">
-              <ImagePlaceholder
-                label="YOUNG PEOPLE AT THE CENTRE"
+              <img
                 className="about-image"
+                src={aboutImage}
+                alt="Young people gathered around a table studying together"
               />
               <div className="tape tape-blue" />
               <div className="photo-caption">A community full of possibility ✳</div>
@@ -493,38 +628,20 @@ function PublicSite() {
               </p>
             ) : (
               <div className="events-grid">
-                {displayedEvents.map(event => (
-                  <article className="event-card" key={event.id}>
-                    {event.hasCoverImage && (
-                      <img
-                        className="event-card-image"
-                        src={`${API_BASE_URL}/events/${event.id}/cover-image`}
-                        alt={event.title}
-                        loading="lazy"
-                      />
-                    )}
-
-                    <div className="event-card-content">
-                      <span className="event-card-date">
-                        {new Date(event.eventDate).toLocaleDateString('en-ZA', {
-                          day: 'numeric',
-                          month: 'long',
-                          year: 'numeric'
-                        })}
-                      </span>
-
-                      <h3>{event.title}</h3>
-                      <p>{event.description}</p>
-
-                      {event.location && (
-                        <span className="event-card-location">
-                          {event.location}
-                        </span>
-                      )}
-                    </div>
-                  </article>
+                {initialEvents.map(event => (
+                  <EventCard event={event} key={event.id} />
                 ))}
               </div>
+            )}
+            {!eventsLoading && !eventsError && allEvents.length > initialEvents.length && (
+              <button
+                className="view-all-button"
+                type="button"
+                onClick={() => setActiveModal('events')}
+                aria-haspopup="dialog"
+              >
+                + View All Events
+              </button>
             )}
           </div>
         </section>
@@ -555,32 +672,20 @@ function PublicSite() {
               </p>
             ) : (
               <div className="gallery-grid">
-                {gallery.map(image => (
-                  <article className="gallery-card" key={image.id}>
-                    {image.hasImage ? (
-                      <img
-                        className="gallery-card-image"
-                        src={`${API_BASE_URL}/gallery/${image.id}/image`}
-                        alt={image.caption || 'Mpumelelo Youth Centre community moment'}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="gallery-image-placeholder">
-                        <ImagePlaceholder label="PHOTO COMING SOON" />
-                      </div>
-                    )}
-
-                    {image.caption && (
-                      <div className="gallery-card-caption">
-                        <p>{image.caption}</p>
-                        {image.eventId && (
-                          <small>Event photo</small>
-                        )}
-                      </div>
-                    )}
-                  </article>
+                {initialGallery.map(image => (
+                  <GalleryCard image={image} key={image.id} />
                 ))}
               </div>
+            )}
+            {!galleryLoading && !galleryError && gallery.length > initialGallery.length && (
+              <button
+                className="view-all-button"
+                type="button"
+                onClick={() => setActiveModal('gallery')}
+                aria-haspopup="dialog"
+              >
+                + View All Photos
+              </button>
             )}
           </div>
         </section>
@@ -775,7 +880,7 @@ function PublicSite() {
       <footer className="footer">
         <div className="footer-main">
           <div className="footer-brand">
-            <LogoPlaceholder />
+            <Logo />
             <p>Growing young minds.<br />Building stronger communities.</p>
 
             <div className="social-links">
@@ -827,6 +932,35 @@ function PublicSite() {
             exit={{ opacity: 0 }}
             onClick={closeMenu}
           />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {activeModal === 'events' && (
+          <ViewAllModal
+            title="All Events"
+            description="Browse all published events from our youth community."
+            onClose={() => setActiveModal(null)}
+          >
+            <div className="events-grid modal-events-grid">
+              {allEvents.map(event => (
+                <EventCard event={event} key={event.id} />
+              ))}
+            </div>
+          </ViewAllModal>
+        )}
+        {activeModal === 'gallery' && (
+          <ViewAllModal
+            title="All Gallery Photos"
+            description="Explore published moments from the Mpumelelo community."
+            onClose={() => setActiveModal(null)}
+          >
+            <div className="gallery-grid modal-gallery-grid">
+              {gallery.map(image => (
+                <GalleryCard image={image} key={image.id} />
+              ))}
+            </div>
+          </ViewAllModal>
         )}
       </AnimatePresence>
 
