@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ShieldCheck,
   CalendarDays,
@@ -83,6 +83,19 @@ function toDateTimeLocal(date) {
     .slice(0, 16);
 }
 
+function ImageThumbnail({ src, alt, className, onPreview }) {
+  return (
+    <button
+      type="button"
+      className={`admin-image-thumbnail ${className}`}
+      onClick={onPreview}
+      aria-label={`View full-size image: ${alt}`}
+    >
+      <img src={src} alt="" loading="lazy" />
+    </button>
+  );
+}
+
 export default function Admin() {
   const [authenticated, setAuthenticated] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -112,6 +125,8 @@ export default function Admin() {
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
   const [existingImageId, setExistingImageId] = useState(null);
+  const [fullImagePreview, setFullImagePreview] = useState(null);
+  const imagePreviewCloseRef = useRef(null);
 
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
@@ -143,6 +158,33 @@ export default function Admin() {
 
     return () => URL.revokeObjectURL(previewUrl);
   }, [selectedGalleryImage]);
+
+  useEffect(() => {
+    if (!fullImagePreview) return;
+
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = 'hidden';
+    imagePreviewCloseRef.current?.focus();
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setFullImagePreview(null);
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        imagePreviewCloseRef.current?.focus();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocus?.focus?.();
+    };
+  }, [fullImagePreview]);
 
   async function checkSession() {
     setCheckingSession(true);
@@ -812,7 +854,15 @@ export default function Admin() {
 
               {imagePreview ? (
                 <div className="admin-image-preview">
-                  <img src={imagePreview} alt="Selected event cover preview" />
+                  <ImageThumbnail
+                    src={imagePreview}
+                    alt="Selected event cover"
+                    className="admin-form-image-thumbnail"
+                    onPreview={() => setFullImagePreview({
+                      src: imagePreview,
+                      alt: 'Selected event cover'
+                    })}
+                  />
 
                   <button
                     type="button"
@@ -824,9 +874,14 @@ export default function Admin() {
                 </div>
               ) : existingImageId ? (
                 <div className="admin-image-preview">
-                  <img
+                  <ImageThumbnail
                     src={`${API_URL}/events/${existingImageId}/cover-image`}
                     alt="Current event cover"
+                    className="admin-form-image-thumbnail"
+                    onPreview={() => setFullImagePreview({
+                      src: `${API_URL}/events/${existingImageId}/cover-image`,
+                      alt: 'Current event cover'
+                    })}
                   />
                   <small>
                     Select another image above to replace this cover.
@@ -877,12 +932,19 @@ export default function Admin() {
           ) : (
             <div className="admin-event-list">
               {events.map(event => (
-                <article className="admin-event-card" key={event.id}>
+                <article
+                  className={`admin-event-card ${event.hasCoverImage ? 'has-cover' : ''}`}
+                  key={event.id}
+                >
                   {event.hasCoverImage && (
-                    <img
-                      className="admin-event-cover"
+                    <ImageThumbnail
                       src={`${API_URL}/events/${event.id}/cover-image`}
                       alt={`${event.title} cover`}
+                      className="admin-event-cover-thumbnail"
+                      onPreview={() => setFullImagePreview({
+                        src: `${API_URL}/events/${event.id}/cover-image`,
+                        alt: `${event.title} cover`
+                      })}
                     />
                   )}
 
@@ -998,7 +1060,15 @@ export default function Admin() {
 
                 {galleryImagePreview ? (
                   <div className="admin-image-preview">
-                    <img src={galleryImagePreview} alt="Selected gallery image preview" />
+                    <ImageThumbnail
+                      src={galleryImagePreview}
+                      alt="Selected gallery image"
+                      className="admin-form-image-thumbnail"
+                      onPreview={() => setFullImagePreview({
+                        src: galleryImagePreview,
+                        alt: 'Selected gallery image'
+                      })}
+                    />
                     <button
                       type="button"
                       className="admin-action-button danger"
@@ -1036,18 +1106,22 @@ export default function Admin() {
                 <p>Use "Add image" to upload the centre's first photograph.</p>
               </div>
             ) : (
-              <div className="admin-event-list">
+              <div className="admin-gallery-grid">
                 {galleryImages.map(image => (
-                  <article className="admin-event-card" key={image.id}>
+                  <article className="admin-gallery-card" key={image.id}>
                     {image.hasImage && (
-                      <img
-                        className="admin-event-cover"
+                      <ImageThumbnail
                         src={`${API_URL}/gallery/${image.id}/image`}
                         alt={image.caption || 'Gallery photograph'}
+                        className="admin-gallery-thumbnail"
+                        onPreview={() => setFullImagePreview({
+                          src: `${API_URL}/gallery/${image.id}/image`,
+                          alt: image.caption || 'Gallery photograph'
+                        })}
                       />
                     )}
 
-                    <div className="admin-event-info">
+                    <div className="admin-event-info admin-gallery-info">
                       <h3>{image.caption}</h3>
                       <p>{image.eventId ? `Linked to event #${image.eventId}` : 'Not linked to an event'}</p>
                       <span className={`admin-status ${image.isPublished ? 'published' : ''}`}>
@@ -1079,6 +1153,36 @@ export default function Admin() {
           </section>
         )}
       </main>
+
+      {fullImagePreview && (
+        <div
+          className="admin-image-modal-backdrop"
+          onClick={event => {
+            if (event.target === event.currentTarget) {
+              setFullImagePreview(null);
+            }
+          }}
+        >
+          <section
+            className="admin-image-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Full-size preview: ${fullImagePreview.alt}`}
+          >
+            <button
+              ref={imagePreviewCloseRef}
+              type="button"
+              className="admin-image-modal-close"
+              onClick={() => setFullImagePreview(null)}
+              aria-label="Close image preview"
+            >
+              <X size={20} />
+            </button>
+            <img src={fullImagePreview.src} alt={fullImagePreview.alt} />
+            <p>{fullImagePreview.alt}</p>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
