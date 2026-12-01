@@ -774,6 +774,113 @@ button {
   color: #c3d5ed;
 }
 
+.beneficiary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1050px;
+  margin: 42px auto 0;
+  text-align: left;
+}
+
+.beneficiary-card {
+  padding: 24px 26px;
+  border: 1px solid #ffffff50;
+  border-radius: 17px 13px 19px 14px;
+  background: #ffffff10;
+}
+
+.beneficiary-card h3,
+.reach-schools h3 {
+  margin: 0 0 13px;
+  color: var(--yellow);
+  font-family: 'Fredoka', sans-serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.beneficiary-card ul,
+.reach-schools ul {
+  margin: 0;
+  padding-left: 19px;
+}
+
+.beneficiary-card li {
+  padding: 4px 0;
+  color: #e5eef9;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.reach-summary {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.65fr) minmax(0, 1.35fr);
+  gap: 24px;
+  max-width: 1050px;
+  margin: 22px auto 0;
+  padding: 25px;
+  border-radius: 17px;
+  background: #fffdf9;
+  color: var(--ink);
+  text-align: left;
+}
+
+.reach-number {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8px 20px 8px 5px;
+  border-right: 1px dashed var(--border);
+}
+
+.reach-number strong {
+  color: var(--red);
+  font-family: 'Patrick Hand', cursive;
+  font-size: 74px;
+  line-height: 0.9;
+}
+
+.reach-number span {
+  max-width: 180px;
+  margin-top: 10px;
+  color: var(--blue-dark);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.reach-schools h3 {
+  color: var(--blue);
+}
+
+.reach-schools ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 20px;
+  list-style: none;
+  padding: 0;
+}
+
+.reach-schools li {
+  position: relative;
+  padding-left: 15px;
+  color: #596575;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.reach-schools li::before {
+  position: absolute;
+  top: 0.58em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  content: '';
+}
+
 /* Get involved */
 
 .involved-section {
@@ -870,6 +977,52 @@ button {
 
 .contact-section .content-disclaimer {
   margin-top: 15px;
+}
+
+.contact-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 850px;
+  margin: 25px auto 0;
+  text-align: left;
+}
+
+.contact-details > a,
+.contact-details > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 17px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+}
+
+.contact-details > a {
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.contact-details > a:hover {
+  transform: translateY(-2px);
+  border-color: var(--blue);
+}
+
+.contact-details strong {
+  color: var(--red);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.contact-details span {
+  overflow-wrap: anywhere;
+  color: var(--blue-dark);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
 }
 
 .contact-form-wrap {
@@ -1318,6 +1471,38 @@ button {
     gap: 12px;
   }
 
+  .beneficiary-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    margin-top: 30px;
+  }
+
+  .beneficiary-card {
+    padding: 20px;
+  }
+
+  .reach-summary {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 14px;
+    padding: 20px;
+  }
+
+  .reach-number {
+    padding: 0 0 15px;
+    border-right: 0;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .reach-number strong {
+    font-size: 62px;
+  }
+
+  .reach-schools ul {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
   .impact-values > div {
     border: 0;
     border-bottom: 1px dashed #ffffff55;
@@ -1354,6 +1539,12 @@ button {
     grid-template-columns: 1fr;
     gap: 17px;
     padding: 21px;
+  }
+
+  .contact-details {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-top: 20px;
   }
 
   .form-field,

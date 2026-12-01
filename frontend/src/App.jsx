@@ -2,43 +2,43 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import {
   Menu, X, Heart, ArrowRight, BookOpen, Users,
-  Trophy, HandHeart, Star, Sparkles, GraduationCap,
-  Palette, Music, ChevronDown, Send, CheckCircle, AlertCircle
+  HandHeart, Star, Sparkles, Palette, ChevronDown,
+  Send, CheckCircle, AlertCircle
 } from 'lucide-react'
 import './App.css'
 import Admin from './Admin'
 import aboutImage from './assets/about.jpeg'
 import homeHeroImage from './assets/homepagehero.jpeg'
-import logoImage from './assets/logo.jpeg'
+import logoImage from './assets/logo.png'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5044/api'
 
 const programmes = [
   {
     number: '01',
-    title: 'Academic Support',
-    description: 'A place to learn, ask questions, get help with schoolwork and discover the joy of learning.',
+    title: 'Educational Programme (SEF)',
+    description: 'Aftercare homework tutoring and educational support for learners.',
     icon: BookOpen,
     colour: 'blue',
   },
   {
     number: '02',
-    title: 'Life Skills',
-    description: 'Building confidence, communication, leadership and the everyday skills that help young people thrive.',
-    icon: Users,
+    title: 'Arts Programme (NYS)',
+    description: 'Arts productions, training, art and culture activities for young people.',
+    icon: Palette,
     colour: 'red',
   },
   {
     number: '03',
-    title: 'Sports & Recreation',
-    description: 'Making room for movement, teamwork, creativity and the fun of being young.',
-    icon: Trophy,
+    title: 'Youth Leadership & Life Skills',
+    description: 'Leadership development and practical life skills that help young people grow.',
+    icon: Users,
     colour: 'blue',
   },
   {
     number: '04',
-    title: 'Community Projects',
-    description: 'Bringing young people and their community together to make a positive difference.',
+    title: 'Community Transformation & Social Relief',
+    description: 'Community-based transformation and social relief programmes.',
     icon: HandHeart,
     colour: 'red',
   },
@@ -72,11 +72,11 @@ function Reveal({ children, className = '', delay = 0 }) {
 
 function Logo() {
   return (
-    <a href="#home" className="brand" aria-label="Mpumelelo Youth Centre home">
+    <a href="#home" className="brand" aria-label="Mpumelelo Youth Movement home">
       <img className="brand-logo" src={logoImage} alt="Mpumelelo Youth Movement" />
       <span className="brand-name">
         MPUMELELO
-        <small>YOUTH CENTRE</small>
+        <small>YOUTH MOVEMENT</small>
       </span>
     </a>
   )
@@ -121,7 +121,7 @@ function GalleryCard({ image }) {
         <img
           className="gallery-card-image"
           src={`${API_BASE_URL}/gallery/${image.id}/image`}
-          alt={image.caption || 'Mpumelelo Youth Centre community moment'}
+          alt={image.caption || 'Mpumelelo Youth Movement community moment'}
           loading="lazy"
         />
       ) : (
@@ -385,7 +385,7 @@ function PublicSite() {
     <div className="site-wrapper">
       <div className="announcement">
         <Sparkles size={13} />
-        <span>Big dreams begin in small spaces. Welcome to Mpumelelo!</span>
+        <span>Empowering young people in Bloemanda, Kimberley since 2018.</span>
         <Sparkles size={13} />
       </div>
 
@@ -435,20 +435,18 @@ function PublicSite() {
             >
               <span className="eyebrow">
                 <span className="eyebrow-line" />
-                A PLACE TO BELONG
+                EST. 2018 | NPO 208-228
               </span>
 
               <h1 className="chalk-heading">
-                Together
-                <span className="chalk-red">we grow,</span>
-                together
-                <span className="chalk-underline">we rise!</span>
+                Mpumelelo
+                <span className="chalk-red">Youth</span>
+                <span className="chalk-underline">Movement</span>
               </h1>
 
               <p className="hero-description">
-                A welcoming space where young people can learn,
-                connect, discover their potential and build
-                brighter futures.
+                A youth-driven community organisation empowering young people
+                through arts, culture, education and leadership development.
               </p>
 
               <div className="hero-actions">
@@ -462,7 +460,7 @@ function PublicSite() {
 
               <div className="hero-note">
                 <span className="note-dot" />
-                Every young person. Every dream. Every day.
+                A safe space to grow and become a community change-maker.
               </div>
             </motion.div>
 
@@ -485,9 +483,9 @@ function PublicSite() {
                 animate={{ rotate: [3, -3, 3] }}
                 transition={{ duration: 4, repeat: Infinity }}
               >
-                Our future
+                Growing
                 <br />
-                starts here!
+                together since 2018
                 <Heart size={23} />
               </motion.div>
 
@@ -523,19 +521,20 @@ function PublicSite() {
               </h2>
 
               <p>
-                Mpumelelo Youth Centre is a community space in Kimberley
-                where young people can come together, learn and explore
-                their potential.
+                Mpumelelo Youth Movement (MYM) is a registered non-profit
+                organisation (NPO 208-228), established in 2018 and based in
+                Bloemanda, Kimberley, in South Africa's Northern Cape.
               </p>
 
               <p>
-                We believe every young person deserves encouragement,
-                opportunity and a place where their dreams are taken
-                seriously.
+                We are a youth-driven community organisation. Through
+                community-based programmes in arts, culture, education and
+                leadership development, we give young people a safe space to
+                grow, build skills and become change-makers in the community.
               </p>
 
               <strong className="believe-line">
-                We believe in <span>YOU.</span>
+                Youth-led. Community-rooted. <span>Future-focused.</span>
               </strong>
 
               <a href="#programmes" className="button-primary">
@@ -564,7 +563,7 @@ function PublicSite() {
               <span className="hand-underline blue-line" />
             </h2>
 
-            <p>Different paths. Shared dreams. Endless possibilities.</p>
+            <p>Community-based services delivered through youth-driven programmes.</p>
           </Reveal>
 
           <div className="programme-grid">
@@ -600,10 +599,6 @@ function PublicSite() {
             })}
           </div>
 
-          <p className="content-disclaimer">
-            These are proposed website categories. Actual centre programmes
-            will be confirmed before publication.
-          </p>
         </section>
 
         <section className="events-section" id="events">
@@ -611,9 +606,10 @@ function PublicSite() {
             <Reveal>
               <div className="section-heading">
                 <span className="section-label">03 — WHAT'S HAPPENING</span>
-                <h2>Our Events</h2>
+                <h2>MYM Events</h2>
                 <p>
-                  Discover the activities and moments bringing our youth community together.
+                  Published events organised by Mpumelelo Youth Movement appear here.
+                  Event listings are managed by the MYM team.
                 </p>
               </div>
             </Reveal>
@@ -694,28 +690,53 @@ function PublicSite() {
           <div className="impact-doodle"><Star /><Sparkles /></div>
 
           <Reveal>
-            <span className="section-label light-label">05 — OUR PURPOSE</span>
+            <span className="section-label light-label">05 — OUR BENEFICIARIES & REACH</span>
 
             <h2 className="hand-heading light-heading">
-              Small steps. Big dreams.
+              Rooted in Bloemanda. Growing together.
             </h2>
 
             <p>
-              Every opportunity to learn, create, play and connect
-              can help a young person imagine what is possible.
+              Most of our learners live in and around Bloemanda, so the centre
+              is close to home even when their schools are further away in town.
             </p>
           </Reveal>
 
-          <div className="impact-values">
-            <div><BookOpen /><strong>Learn</strong><span>Discover something new</span></div>
-            <div><Palette /><strong>Create</strong><span>Express your ideas</span></div>
-            <div><Music /><strong>Explore</strong><span>Find your interests</span></div>
-            <div><GraduationCap /><strong>Achieve</strong><span>Keep reaching higher</span></div>
+          <div className="beneficiary-grid">
+            <article className="beneficiary-card">
+              <h3>Primary beneficiaries</h3>
+              <ul>
+                <li>Learners in our SEF Aftercare / Educational Programme</li>
+                <li>Youth in our NYS Arts Programme</li>
+              </ul>
+            </article>
+            <article className="beneficiary-card">
+              <h3>Secondary beneficiaries</h3>
+              <ul>
+                <li>Our youth team and tutors, who gain skills, work experience and training</li>
+                <li>Parents and families of learners, and families of our youth team</li>
+                <li>The broader Bloemanda community, reached by our centre and programmes</li>
+              </ul>
+            </article>
           </div>
 
-          <small className="content-disclaimer light-disclaimer">
-            Illustrative values, not measured impact statistics.
-          </small>
+          <div className="reach-summary">
+            <div className="reach-number">
+              <strong>40</strong>
+              <span>average learners reached across the year</span>
+            </div>
+            <div className="reach-schools">
+              <h3>Our learners attend schools including</h3>
+              <ul>
+                <li>Progress Primary School</li>
+                <li>Herlear Primary School</li>
+                <li>Kimberley Academy Primary School</li>
+                <li>Floors No. 2 High School</li>
+                <li>Venus Primary School</li>
+                <li>And other schools</li>
+              </ul>
+            </div>
+          </div>
         </section>
 
         <section className="involved-section paper-section" id="involved">
@@ -770,13 +791,32 @@ function PublicSite() {
             </h2>
 
             <p>
-              Interested in volunteering, supporting the centre or
-              exploring a partnership? Get in touch.
+              Interested in our programmes, volunteering or working with MYM?
+              Contact us in Bloemanda, Kimberley.
             </p>
 
-            <small className="content-disclaimer">
-              Official contact information will be added once confirmed.
-            </small>
+            <div className="contact-details">
+              <a href="tel:0604394410">
+                <strong>Phone</strong>
+                <span>060 439 4410</span>
+              </a>
+              <a href="mailto:mabika.mmbatho2@gmail.com">
+                <strong>Email</strong>
+                <span>mabika.mmbatho2@gmail.com</span>
+              </a>
+              <div>
+                <strong>Location</strong>
+                <span>Bloemanda, Kimberley, Northern Cape</span>
+              </div>
+              <a
+                href="https://www.facebook.com/share/1FKnn2byWD/?mibextid=wwXIfr"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <strong>Facebook</strong>
+                <span>Follow Mpumelelo Youth Movement</span>
+              </a>
+            </div>
           </Reveal>
 
           <Reveal className="contact-form-wrap" delay={0.15}>
@@ -881,11 +921,17 @@ function PublicSite() {
         <div className="footer-main">
           <div className="footer-brand">
             <Logo />
-            <p>Growing young minds.<br />Building stronger communities.</p>
+            <p>Youth-driven community programmes in arts, culture, education and leadership.</p>
 
             <div className="social-links">
-              <a href="#contact" aria-label="Facebook">f</a>
-              <a href="#contact" aria-label="Instagram">◎</a>
+              <a
+                href="https://www.facebook.com/share/1FKnn2byWD/?mibextid=wwXIfr"
+                aria-label="Mpumelelo Youth Movement on Facebook"
+                target="_blank"
+                rel="noreferrer"
+              >
+                f
+              </a>
             </div>
           </div>
 
@@ -917,7 +963,7 @@ function PublicSite() {
         </div>
 
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Mpumelelo Youth Centre</span>
+          <span>© {new Date().getFullYear()} Mpumelelo Youth Movement · NPO 208-228</span>
           <span>Made with care for the community ♥</span>
         </div>
       </footer>
@@ -952,7 +998,7 @@ function PublicSite() {
         {activeModal === 'gallery' && (
           <ViewAllModal
             title="All Gallery Photos"
-            description="Explore published moments from the Mpumelelo community."
+            description="Explore published moments from the Mpumelelo Youth Movement community."
             onClose={() => setActiveModal(null)}
           >
             <div className="gallery-grid modal-gallery-grid">
